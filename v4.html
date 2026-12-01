@@ -418,20 +418,19 @@
             let priceColIdx = 1;
             let nameColIdx = 0;
 
-            let startIndex = 0;
-            const hasHeader = firstRowCols.some(col => isNaN(parseFloat(col.replace(/[^0-9.-]/g, ''))));
+            firstRowCols.forEach((col, idx) => {
+                const lower = col.toLowerCase();
+                if (lower.includes('price') || lower.includes('cost') || lower.includes('amount') || lower.includes('val')) {
+                    priceColIdx = idx;
+                } else if (lower.includes('item') || lower.includes('product') || lower.includes('name') || lower.includes('title')) {
+                    nameColIdx = idx;
+                }
+            });
 
-            if (hasHeader) {
-                startIndex = 1;
-                firstRowCols.forEach((col, idx) => {
-                    const lower = col.toLowerCase();
-                    if (lower.includes('price') || lower.includes('cost') || lower.includes('amount') || lower.includes('val')) {
-                        priceColIdx = idx;
-                    } else if (lower.includes('item') || lower.includes('product') || lower.includes('name') || lower.includes('title')) {
-                        nameColIdx = idx;
-                    }
-                });
-            }
+            const firstPriceRaw = firstRowCols[priceColIdx] !== undefined ? firstRowCols[priceColIdx] : firstRowCols[0];
+            const firstPrice = parseFloat((firstPriceRaw || '').replace(/[^0-9.-]/g, ''));
+            const hasHeader = isNaN(firstPrice) || firstPrice <= 0;
+            const startIndex = hasHeader ? 1 : 0;
 
             for (let i = startIndex; i < lines.length; i++) {
                 const cols = lines[i].split(delimiter).map(c => c.trim().replace(/^["']|["']$/g, ''));
